@@ -10,6 +10,7 @@ export class StreamStack extends cdk.Stack {
     super(scope, id, props);
 
     this.stream = new kinesis.Stream(this, "rawStream", {
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
       streamName: "raw-stream",
       shardCount: 1,
     });
