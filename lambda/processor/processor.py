@@ -7,6 +7,10 @@ s3 = boto3.client('s3')
 bucket_name = os.environ['S3_BUCKET_NAME']
 
 def handler(event, context):
+    if not bucket_name:
+        print("Error: S3_BUCKET_NAME environment variable is not set.")
+        return
+    
     for record in event['Records']:
         payload = base64.b64decode(record['kinesis']['data']).decode('utf-8')
         data = json.loads(payload)
@@ -18,8 +22,3 @@ def handler(event, context):
         )
 
         print(f"Processed {data['id']}")
-
-    return {
-        'statusCode': 200,
-        'body': json.dumps('Hello from Lambda!')
-    }

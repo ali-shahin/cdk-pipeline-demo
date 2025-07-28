@@ -4,16 +4,28 @@ import * as cdk from "aws-cdk-lib";
 import { StreamStack } from "../lib/stream-stack";
 import { S3Stack } from "../lib/s3-stack";
 import { LambdaStack } from "../lib/lambda-stack";
+import { DynamoDBStack } from "../lib/dynamodb-stack";
+import { GlueStack } from "../lib/glue-stack";
 
 const app = new cdk.App();
 
 // define the stack
 const streamStack = new StreamStack(app, "StreamStack");
 const s3Stack = new S3Stack(app, "S3Stack");
+const dynamoDbStack = new DynamoDBStack(app, "DynamoDBStack");
+const glueStack = new GlueStack(app, "GlueStack", {
+  processedDataBucket: s3Stack.proccessedDataBucket,
+  transformedDataBucket: s3Stack.transformedDataBucket,
+});
 const lambdaStack = new LambdaStack(app, "LambdaStack", {
+  StreamName: streamStack.stream.streamName,
   StreamArn: streamStack.stream.streamArn,
   S3BucketName: s3Stack.proccessedDataBucket.bucketName,
-  StreamName: streamStack.stream.streamName,
+
+  // add dynamodb props
+  dynamodbTableName: dynamoDbStack.logsTable.tableName,
+  dynamodbTableArn: dynamoDbStack.logsTable.tableArn,
+  dynamodbTableStreamArn: dynamoDbStack.tableStreamArn,
 });
 
 app.synth();
